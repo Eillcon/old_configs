@@ -7,13 +7,14 @@ Shape {
     id: root
     property color fill: Theme.glass
     property real corner: 6
-    readonly property real fillet: Math.min(12, height / 2, width / 4)
+    readonly property real fillet: Math.min(8, height / 2, width / 4)
     readonly property real lower: Math.min(corner, height - fillet)
     implicitWidth: 180
     implicitHeight: Style.control
     preferredRendererType: Shape.CurveRenderer
     ShapePath {
-        strokeWidth: 0
+        strokeWidth: -1
+        strokeColor: "transparent"
         fillColor: root.fill
         startX: 0; startY: 0
         PathArc { x: root.fillet; y: root.fillet; radiusX: root.fillet; radiusY: root.fillet }
