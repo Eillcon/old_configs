@@ -4,8 +4,13 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "core"
 import "components" as UI
+import "panel" as Panel
 
 ShellRoot {
+    Variants {
+        model: Quickshell.screens
+        Panel.Panel { required property var modelData; output: modelData }
+    }
     IpcHandler {
         target: "desktop"
         function status(): string {

@@ -15,7 +15,7 @@ MODES = ("fixed", "wallpaper")
 COLORS = set("background surface surfaceHover border text textMuted accent accentHover accentText red green yellow blue".split())
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 STYLE = {
-    "fontFamily": str, "fontMono": str, "terminalFontSize": int, "padding": int,
+    "panelHeight": int, "fontFamily": str, "fontMono": str, "terminalFontSize": int, "padding": int,
     "radius": int, "borderWidth": int, "gapInner": int, "gapOuter": int,
     "backgroundOpacity": float, "windowOpacity": float, "inactiveWindowOpacity": float,
     "blurEnabled": bool, "blurSize": int, "blurPasses": int, "shadowEnabled": bool,
@@ -71,7 +71,7 @@ def read_style(folder):
             valid = type(value) is bool
         if not valid:
             raise ValueError(f"Invalid style token: {key}")
-    for key in ("terminalFontSize", "blurSize", "blurPasses", "cursorSize"):
+    for key in ("panelHeight", "terminalFontSize", "blurSize", "blurPasses", "cursorSize"):
         if not style[key]:
             raise ValueError(f"{key} must be positive")
     return style

@@ -286,3 +286,7 @@ qs ipc -p "$shell_dir" call desktop togglePreview
 Check both tabs, filter the application shortcuts and move the slider. Close
 with the cross or repeat the toggle command. The status command reports the
 active theme, profile, layout shortcut, terminal command and preview state.
+
+## Stage 8 — panel foundation
+
+The panel reserves 20 logical pixels per monitor. Workspaces are on the left, the content-sized attached clock island follows the focused monitor, and the system tray and reactive PipeWire volume are on the right. No dock or desktop widgets. Network, Bluetooth, notification and layout indicators and expanded activity controls remain to be integrated; no dummy status indicators are displayed. Test on Wayland after syncing and restarting the personal shell.

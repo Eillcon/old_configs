@@ -8,8 +8,8 @@
   "gapInner": 1,
   "gapOuter": 2,
   "backgroundOpacity": 0.8,
-  "windowOpacity": 1.0,
-  "inactiveWindowOpacity": 1.0,
+  "windowOpacity": 1,
+  "inactiveWindowOpacity": 1,
   "blurEnabled": true,
   "blurSize": 6,
   "blurPasses": 2,
@@ -17,5 +17,6 @@
   "animationMs": 150,
   "cursorSize": 24,
   "cursorTheme": "Bibata-Modern-Classic",
-  "iconTheme": "WhiteSur-dark"
+  "iconTheme": "WhiteSur-dark",
+  "panelHeight": 20
 }
