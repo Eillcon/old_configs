@@ -13,14 +13,14 @@ Row {
             readonly property int number: index + 1
             readonly property bool selected: root.monitor?.activeWorkspace?.id === number
             readonly property var workspace: Hyprland.workspaces.values.find(w => w.id === number)
-            width: selected ? 18 : 8
+            width: selected ? 20 : 9
             height: Style.tokens.panelHeight
             Behavior on width { NumberAnimation { duration: Motion.duration } }
             Rectangle {
                 anchors.centerIn: parent
                 width: parent.width - 2
-                height: 5
-                radius: 2.5
+                height: 6
+                radius: 3
                 color: parent.selected ? Theme.accent : parent.workspace?.toplevels?.values?.length > 0 ? Theme.ink : Theme.muted
             }
             MouseArea {

@@ -15,6 +15,7 @@ Scope {
     PanelWindow {
         screen: root.output
         anchors { top: true; left: true }
+        margins.top: 2
         margins.left: Math.max(0, Math.floor(root.islandLeft - implicitWidth - root.capsuleGap))
         implicitWidth: workspaces.implicitWidth + 12
         implicitHeight: Style.tokens.panelHeight
@@ -42,6 +43,7 @@ Scope {
     PanelWindow {
         screen: root.output
         anchors { top: true; right: true }
+        margins.top: 2
         margins.right: Math.max(0, Math.floor(root.output.width - root.islandRight - implicitWidth - root.capsuleGap))
         implicitWidth: status.implicitWidth + 12
         implicitHeight: Style.tokens.panelHeight
