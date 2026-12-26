@@ -9,89 +9,36 @@
 
 import QtQuick
 import QtQuick.Shapes
-
 import "../core"
 
-// A concave fillet where the notch meets the bezel. Rectangle `radius` only
-// rounds corners inward, so this is drawn: the square minus a disc centred
-// on its far corner.
+// Bounded quarter-circle fill; no stroke or zero-length gradient.
 Item {
     id: root
-
     property color color: Theme.glass
-    // Mirrored, for the notch's left side.
     property bool mirrored: false
-    // How far down the glass's light from the top reaches in the shape the
-    // fillet flares from (`GlassSheen`); 0 for none.
     property real sheenReach: 0
-
-    implicitWidth: 6 * 2
-    implicitHeight: 6 * 2
-
+    implicitWidth: 12
+    implicitHeight: 12
+    clip: true
     Shape {
         anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-
-        transform: Scale {
-            xScale: root.mirrored ? -1 : 1
-            origin.x: root.width / 2
-        }
-
+        preferredRendererType: Shape.GeometryRenderer
         ShapePath {
             strokeWidth: -1
             strokeColor: "transparent"
             fillColor: root.color
-
-            startX: 0
+            startX: root.mirrored ? 0 : root.width
             startY: 0
-
-            PathLine { x: root.width; y: 0 }
-
-            // Quarter arc around the far corner.
-            PathAngleArc {
-                centerX: root.width
-                centerY: root.height
-                radiusX: root.width
-                radiusY: root.height
-                startAngle: -90
-                sweepAngle: -90
+            PathLine { x: root.mirrored ? root.width : 0; y: 0 }
+            PathLine { x: root.mirrored ? root.width : 0; y: root.height }
+            PathCubic {
+                control1X: root.mirrored ? root.width : 0
+                control1Y: root.height * 0.447715
+                control2X: root.width * (root.mirrored ? 0.552285 : 0.447715)
+                control2Y: 0
+                x: root.mirrored ? 0 : root.width
+                y: 0
             }
-
-            PathLine { x: 0; y: 0 }
         }
-
-        ShapePath {
-            strokeWidth: -1
-            strokeColor: "transparent"
-            fillColor: "transparent"
-            fillGradient: root.sheenReach > 0 ? sheen : null
-
-            startX: 0
-            startY: 0
-
-            PathLine { x: root.width; y: 0 }
-
-            PathAngleArc {
-                centerX: root.width
-                centerY: root.height
-                radiusX: root.width
-                radiusY: root.height
-                startAngle: -90
-                sweepAngle: -90
-            }
-
-            PathLine { x: 0; y: 0 }
-        }
-    }
-
-    LinearGradient {
-        id: sheen
-
-        x1: 0
-        y1: 0
-        x2: 0
-        y2: root.sheenReach
-        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.10) }
-        GradientStop { position: 1; color: "transparent" }
     }
 }

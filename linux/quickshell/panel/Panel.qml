@@ -9,9 +9,9 @@ Scope {
     id: root
     required property var output
     readonly property int capsuleGap: 3
-    readonly property int barMargin: 2
+    readonly property int barMargin: 3
     readonly property int notchPad: barMargin
-    readonly property real laneY: barMargin / 2
+    readonly property real laneY: barMargin
     readonly property real islandWidth: island.implicitWidth
     readonly property real islandLeft: (output.width - islandWidth) / 2
     readonly property real islandRight: (output.width + islandWidth) / 2
@@ -39,7 +39,7 @@ Scope {
         implicitHeight: Style.tokens.panelHeight + root.notchPad
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        WlrLayershell.namespace: "personal-surface"
+        WlrLayershell.namespace: "personal-island"
         Island { id: island; anchors.fill: parent; notchPad: root.notchPad }
     }
     PanelWindow {
