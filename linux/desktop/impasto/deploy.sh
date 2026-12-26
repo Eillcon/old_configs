@@ -35,6 +35,19 @@ copy_tree "$root/linux/desktop/impasto/config" "$HOME/.config/quickshell"
 copy_tree "$root/linux/compositors/hyprland/config" "$HOME/.config/hypr"
 copy_tree "$root/linux/desktop/impasto/bin" "$HOME/.local/bin"
 copy_tree "$root/linux/desktop/impasto/wallpapers" "$HOME/.local/share/wallpapers"
+copy_tree "$root/snapshot/home/.local/state/quickshell" "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell"
+if [[ $mode == --apply ]]; then
+  python - "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/state.json" "$HOME" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+data = json.loads(p.read_text())
+wallpaper = data.get("currentWallpaper", "")
+if wallpaper:
+    data["currentWallpaper"] = str(Path(sys.argv[2]) / ".local/share/wallpapers" / Path(wallpaper).name)
+p.write_text(json.dumps(data, indent=2) + "\n")
+PY
+fi
 copy_tree "$root/apps/kitty/config" "$HOME/.config/kitty"
 copy_tree "$root/apps/nvim/config" "$HOME/.config/nvim"
 printf 'Original package inventory: snapshot/packages/explicit.txt and foreign.txt\n'
