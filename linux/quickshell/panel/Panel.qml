@@ -7,11 +7,15 @@ import "../island"
 Scope {
     id: root
     required property var output
+    readonly property int capsuleGap: 3
+    readonly property real islandWidth: island.implicitWidth
+    readonly property real islandLeft: (output.width - islandWidth) / 2
+    readonly property real islandRight: (output.width + islandWidth) / 2
     Reserve { screen: root.output }
     PanelWindow {
         screen: root.output
         anchors { top: true; left: true }
-        margins.left: 4
+        margins.left: Math.max(0, Math.floor(root.islandLeft - implicitWidth - root.capsuleGap))
         implicitWidth: workspaces.implicitWidth + 12
         implicitHeight: Style.tokens.panelHeight
         exclusionMode: ExclusionMode.Ignore
@@ -38,7 +42,7 @@ Scope {
     PanelWindow {
         screen: root.output
         anchors { top: true; right: true }
-        margins.right: 4
+        margins.right: Math.max(0, Math.floor(root.output.width - root.islandRight - implicitWidth - root.capsuleGap))
         implicitWidth: status.implicitWidth + 12
         implicitHeight: Style.tokens.panelHeight
         exclusionMode: ExclusionMode.Ignore
