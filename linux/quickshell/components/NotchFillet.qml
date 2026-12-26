@@ -38,7 +38,8 @@ Item {
         }
 
         ShapePath {
-            strokeWidth: 0
+            strokeWidth: -1
+            strokeColor: "transparent"
             fillColor: root.color
 
             startX: 0
@@ -60,7 +61,8 @@ Item {
         }
 
         ShapePath {
-            strokeWidth: 0
+            strokeWidth: -1
+            strokeColor: "transparent"
             fillColor: "transparent"
             fillGradient: root.sheenReach > 0 ? sheen : null
 
