@@ -19,6 +19,15 @@ mode=${1:---plan}
 case "$mode" in --plan|--apply) ;; *) exit 2;; esac
 if [[ $mode == --apply ]]; then
   [[ $EUID != 0 ]] || exit 1
+  sudo pacman -Syu --needed \
+    hyprland quickshell kitty neovim awww pipewire pipewire-pulse wireplumber \
+    networkmanager bluez bluez-utils upower brightnessctl playerctl wl-clipboard \
+    grim hyprpicker hyprsunset hyprshutdown python qt6-multimedia qt6-imageformats \
+    ttf-jetbrains-mono-nerd inter-font noto-fonts noto-fonts-emoji \
+    xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-terminal-exec \
+    polkit-kde-agent power-profiles-daemon accountsservice cava ffmpeg \
+    imagemagick satty tesseract tesseract-data-eng python-recurring-ical-events \
+    khal yazi zsh starship zoxide fzf ripgrep fd qt6ct
   backup=$(mktemp -d "$HOME/.impasto-backup.XXXXXXXX")
   printf 'Backup: %s\n' "$backup"
 fi
