@@ -4,8 +4,9 @@ import "../components" as UI
 Item {
     id: root
     property string activity: ""
+    property int notchPad: 2
     implicitWidth: content.implicitWidth + 40
-    implicitHeight: Style.tokens.panelHeight
+    implicitHeight: Style.tokens.panelHeight + notchPad
     UI.NotchShape { anchors.fill: parent; corner: 6 }
     Row {
         id: content
