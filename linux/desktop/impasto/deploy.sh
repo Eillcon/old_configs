@@ -27,7 +27,8 @@ if [[ $mode == --apply ]]; then
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-terminal-exec \
     polkit-kde-agent power-profiles-daemon accountsservice cava ffmpeg \
     imagemagick satty tesseract tesseract-data-eng python-recurring-ical-events \
-    khal yazi zsh starship zoxide fzf ripgrep fd qt6ct btop fastfetch imv
+    khal yazi zsh starship zoxide fzf ripgrep fd qt6ct btop fastfetch imv breeze-icons papirus-icon-theme \
+    wf-recorder inotify-tools ddcutil ydotool v4l-utils xdg-utils xdg-user-dirs
   # Stop the old shell before replacing its watched state files.
   if pgrep -u "$UID" -x quickshell >/dev/null; then
     pkill -TERM -u "$UID" -x quickshell || true
@@ -54,17 +55,6 @@ import json, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 data = json.loads(p.read_text())
-profiles = json.loads((p.parent / "profiles.json").read_text())
-profile = next(x for x in profiles["profiles"] if x["id"] == "mxqm771zgb3n")
-settings_path = p.parent / "settings.json"
-settings = json.loads(settings_path.read_text())
-settings.update(profile["settings"])
-settings_path.write_text(json.dumps(settings, indent=2) + "\n")
-profiles["active"] = profile["id"]
-(p.parent / "profiles.json").write_text(json.dumps(profiles, indent=2) + "\n")
-data["activeTheme"] = profile["palette"]
-data["currentWallpaper"] = profile["wallpaper"]
-data["currentMotion"] = ""
 wallpaper = data.get("currentWallpaper", "")
 if wallpaper:
     data["currentWallpaper"] = str(Path(sys.argv[2]) / ".local/share/wallpapers" / Path(wallpaper).name)
@@ -75,6 +65,14 @@ copy_tree "$root/apps/kitty/config" "$HOME/.config/kitty"
 copy_tree "$root/apps/nvim/config" "$HOME/.config/nvim"
 for name in btop cava fastfetch gtk-3.0 gtk-4.0 imv qt6ct yazi zsh; do
   copy_tree "$root/snapshot/home/.config/$name" "$HOME/.config/$name"
+done
+for name in kdeglobals xdg-terminals.list; do
+  printf '%s -> %s\n' "$root/snapshot/home/.config/$name" "$HOME/.config/$name"
+  if [[ $mode == --apply ]]; then
+    if [[ -e $HOME/.config/$name ]]; then mkdir -p "$backup/.config"; cp -a "$HOME/.config/$name" "$backup/.config/$name"; fi
+    cp -a "$root/snapshot/home/.config/$name" "$HOME/.config/$name"
+    cmp "$root/snapshot/home/.config/$name" "$HOME/.config/$name"
+  fi
 done
 printf '%s -> %s\n' "$root/snapshot/home/.zshrc" "$HOME/.zshrc"
 if [[ $mode == --apply ]]; then
@@ -88,15 +86,16 @@ if [[ $mode == --apply ]]; then
 import json, sys
 from pathlib import Path
 p = Path(sys.argv[1])
-profiles = json.loads((p / "profiles.json").read_text())
-profile = next(x for x in profiles["profiles"] if x["id"] == profiles["active"])
+source = Path("snapshot/home/.local/state/quickshell")
 settings = json.loads((p / "settings.json").read_text())
 state = json.loads((p / "state.json").read_text())
-assert profile["id"] == "mxqm771zgb3n"
-assert all(settings[k] == v for k, v in profile["settings"].items())
-assert state["activeTheme"] == profile["palette"]
-assert Path(state["currentWallpaper"]).is_file()
-assert settings["dockEnabled"] is False
+expected = json.loads((source / "state.json").read_text())
+assert settings == json.loads((source / "settings.json").read_text())
+assert (p / "profiles.json").read_bytes() == (source / "profiles.json").read_bytes()
+if expected.get("currentWallpaper"):
+    expected["currentWallpaper"] = str(Path.home() / ".local/share/wallpapers" / Path(expected["currentWallpaper"]).name)
+    assert Path(expected["currentWallpaper"]).is_file()
+assert state == expected
 PY
   cmp "$root/snapshot/home/.zshrc" "$HOME/.zshrc"
   printf 'Configuration verification passed. Start a fresh Hyprland session.\n'
