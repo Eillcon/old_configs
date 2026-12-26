@@ -6,7 +6,7 @@ Canvas {
     id: root
     property color fill: Theme.glass
     property real corner: 6
-    readonly property real fillet: Math.min(8, height / 2, width / 4)
+    readonly property real fillet: Math.min(4, height / 2, width / 4)
     implicitWidth: 180
     implicitHeight: Style.control
     clip: true

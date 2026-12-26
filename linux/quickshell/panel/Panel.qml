@@ -9,7 +9,7 @@ Scope {
     id: root
     required property var output
     readonly property int capsuleGap: 3
-    readonly property int barMargin: 3
+    readonly property int barMargin: 5
     readonly property int notchPad: barMargin
     readonly property real laneY: barMargin
     readonly property real islandWidth: island.implicitWidth
