@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../core"
 import "../island"
+import "../components" as UI
 Scope {
     id: root
     required property var output
@@ -22,10 +23,8 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         WlrLayershell.namespace: "personal-surface"
-        Rectangle {
+        UI.BarCapsule {
             anchors.fill: parent
-            radius: height / 2
-            color: Theme.glass
             Workspaces { id: workspaces; anchors.centerIn: parent; screenName: root.output.name }
         }
     }
@@ -50,10 +49,8 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         WlrLayershell.namespace: "personal-surface"
-        Rectangle {
+        UI.BarCapsule {
             anchors.fill: parent
-            radius: height / 2
-            color: Theme.glass
             Row {
                 id: status
                 anchors.centerIn: parent

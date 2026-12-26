@@ -1,28 +1,28 @@
 import QtQuick
+import QtQuick.Shapes
 import "../core"
-
-Canvas {
+// Uses the Impasto quarter-arc fillet geometry; a single path avoids
+// double-compositing translucent fill at the joins.
+Shape {
+    id: root
     property color fill: Theme.glass
-    property real corner: Style.radius + Style.padding
+    property real corner: 6
+    readonly property real fillet: Math.min(12, height / 2, width / 4)
+    readonly property real lower: Math.min(corner, height - fillet)
     implicitWidth: 180
     implicitHeight: Style.control
-    onCornerChanged: requestPaint()
-    onFillChanged: requestPaint()
-    onPaint: {
-        const ctx = getContext("2d")
-        const r = Math.min(corner, height / 2, width / 4)
-        ctx.clearRect(0, 0, width, height)
-        ctx.fillStyle = fill
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        ctx.quadraticCurveTo(r, 0, r, r)
-        ctx.lineTo(r, height - r)
-        ctx.quadraticCurveTo(r, height, 2*r, height)
-        ctx.lineTo(width-2*r, height)
-        ctx.quadraticCurveTo(width-r, height, width-r, height-r)
-        ctx.lineTo(width-r, r)
-        ctx.quadraticCurveTo(width-r, 0, width, 0)
-        ctx.closePath()
-        ctx.fill()
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+        strokeWidth: 0
+        fillColor: root.fill
+        startX: 0; startY: 0
+        PathArc { x: root.fillet; y: root.fillet; radiusX: root.fillet; radiusY: root.fillet }
+        PathLine { x: root.fillet; y: root.height - root.lower }
+        PathArc { x: root.fillet + root.lower; y: root.height; radiusX: root.lower; radiusY: root.lower; direction: PathArc.Counterclockwise }
+        PathLine { x: root.width - root.fillet - root.lower; y: root.height }
+        PathArc { x: root.width - root.fillet; y: root.height - root.lower; radiusX: root.lower; radiusY: root.lower; direction: PathArc.Counterclockwise }
+        PathLine { x: root.width - root.fillet; y: root.fillet }
+        PathArc { x: root.width; y: 0; radiusX: root.fillet; radiusY: root.fillet }
+        PathLine { x: 0; y: 0 }
     }
 }

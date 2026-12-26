@@ -18,5 +18,6 @@
   "cursorSize": 24,
   "cursorTheme": "Bibata-Modern-Classic",
   "iconTheme": "WhiteSur-dark",
-  "panelHeight": 20
+  "panelHeight": 20,
+  "windowRadius": 5
 }

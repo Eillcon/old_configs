@@ -15,7 +15,7 @@ MODES = ("fixed", "wallpaper")
 COLORS = set("background surface surfaceHover border text textMuted accent accentHover accentText red green yellow blue".split())
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 STYLE = {
-    "panelHeight": int, "fontFamily": str, "fontMono": str, "terminalFontSize": int, "padding": int,
+    "windowRadius": int, "panelHeight": int, "fontFamily": str, "fontMono": str, "terminalFontSize": int, "padding": int,
     "radius": int, "borderWidth": int, "gapInner": int, "gapOuter": int,
     "backgroundOpacity": float, "windowOpacity": float, "inactiveWindowOpacity": float,
     "blurEnabled": bool, "blurSize": int, "blurPasses": int, "shadowEnabled": bool,
