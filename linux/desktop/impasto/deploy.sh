@@ -28,6 +28,18 @@ if [[ $mode == --apply ]]; then
     polkit-kde-agent power-profiles-daemon accountsservice cava ffmpeg \
     imagemagick satty tesseract tesseract-data-eng python-recurring-ical-events \
     khal yazi zsh starship zoxide fzf ripgrep fd qt6ct
+  # Stop the old shell before replacing its watched state files.
+  if pgrep -u "$UID" -x quickshell >/dev/null; then
+    pkill -TERM -u "$UID" -x quickshell || true
+    for ((i=0;i<50;i++)); do
+      pgrep -u "$UID" -x quickshell >/dev/null || break
+      sleep 0.1
+    done
+    if pgrep -u "$UID" -x quickshell >/dev/null; then
+      echo 'Quickshell is still running; refusing to overwrite live settings.' >&2
+      exit 1
+    fi
+  fi
   backup=$(mktemp -d "$HOME/.impasto-backup.XXXXXXXX")
   printf 'Backup: %s\n' "$backup"
 fi
@@ -50,5 +62,20 @@ PY
 fi
 copy_tree "$root/apps/kitty/config" "$HOME/.config/kitty"
 copy_tree "$root/apps/nvim/config" "$HOME/.config/nvim"
+for name in btop cava fastfetch gtk-3.0 gtk-4.0 imv qt6ct yazi zsh; do
+  copy_tree "$root/snapshot/home/.config/$name" "$HOME/.config/$name"
+done
+printf '%s -> %s\n' "$root/snapshot/home/.zshrc" "$HOME/.zshrc"
+if [[ $mode == --apply ]]; then
+  if [[ -e $HOME/.zshrc ]]; then cp -a "$HOME/.zshrc" "$backup/.zshrc"; fi
+  cp -a "$root/snapshot/home/.zshrc" "$HOME/.zshrc"
+  # Verify the copied files before starting the shell again.
+  for name in quickshell hypr kitty nvim btop cava fastfetch gtk-3.0 gtk-4.0 imv qt6ct yazi zsh; do
+    diff -qr "$root/snapshot/home/.config/$name" "$HOME/.config/$name"
+  done
+  cmp "$root/snapshot/home/.local/state/quickshell/settings.json" "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/settings.json"
+  cmp "$root/snapshot/home/.zshrc" "$HOME/.zshrc"
+  printf 'Configuration verification passed. Start a fresh Hyprland session.\n'
+fi
 printf 'Original package inventory: snapshot/packages/explicit.txt and foreign.txt\n'
 printf 'Use a Hyprland session for this baseline. Mango integration is not implemented.\n'
