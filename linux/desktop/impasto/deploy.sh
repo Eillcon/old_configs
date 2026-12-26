@@ -27,7 +27,7 @@ if [[ $mode == --apply ]]; then
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-terminal-exec \
     polkit-kde-agent power-profiles-daemon accountsservice cava ffmpeg \
     imagemagick satty tesseract tesseract-data-eng python-recurring-ical-events \
-    khal yazi zsh starship zoxide fzf ripgrep fd qt6ct
+    khal yazi zsh starship zoxide fzf ripgrep fd qt6ct btop fastfetch imv
   # Stop the old shell before replacing its watched state files.
   if pgrep -u "$UID" -x quickshell >/dev/null; then
     pkill -TERM -u "$UID" -x quickshell || true
@@ -54,6 +54,17 @@ import json, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 data = json.loads(p.read_text())
+profiles = json.loads((p.parent / "profiles.json").read_text())
+profile = next(x for x in profiles["profiles"] if x["id"] == "mxqm771zgb3n")
+settings_path = p.parent / "settings.json"
+settings = json.loads(settings_path.read_text())
+settings.update(profile["settings"])
+settings_path.write_text(json.dumps(settings, indent=2) + "\n")
+profiles["active"] = profile["id"]
+(p.parent / "profiles.json").write_text(json.dumps(profiles, indent=2) + "\n")
+data["activeTheme"] = profile["palette"]
+data["currentWallpaper"] = profile["wallpaper"]
+data["currentMotion"] = ""
 wallpaper = data.get("currentWallpaper", "")
 if wallpaper:
     data["currentWallpaper"] = str(Path(sys.argv[2]) / ".local/share/wallpapers" / Path(wallpaper).name)
@@ -73,7 +84,20 @@ if [[ $mode == --apply ]]; then
   for name in quickshell hypr kitty nvim btop cava fastfetch gtk-3.0 gtk-4.0 imv qt6ct yazi zsh; do
     diff -qr "$root/snapshot/home/.config/$name" "$HOME/.config/$name"
   done
-  cmp "$root/snapshot/home/.local/state/quickshell/settings.json" "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/settings.json"
+  python - "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+profiles = json.loads((p / "profiles.json").read_text())
+profile = next(x for x in profiles["profiles"] if x["id"] == profiles["active"])
+settings = json.loads((p / "settings.json").read_text())
+state = json.loads((p / "state.json").read_text())
+assert profile["id"] == "mxqm771zgb3n"
+assert all(settings[k] == v for k, v in profile["settings"].items())
+assert state["activeTheme"] == profile["palette"]
+assert Path(state["currentWallpaper"]).is_file()
+assert settings["dockEnabled"] is False
+PY
   cmp "$root/snapshot/home/.zshrc" "$HOME/.zshrc"
   printf 'Configuration verification passed. Start a fresh Hyprland session.\n'
 fi
